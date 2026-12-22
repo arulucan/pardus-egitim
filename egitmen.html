@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eğitmen – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script>
+<script src="/js/icerik/g2.js"></script><script src="/js/icerik/g3.js"></script><script src="/js/icerik/g4.js"></script><script src="/js/icerik/g5.js"></script>
+<script src="/js/puan.js"></script><script src="/js/final.js"></script></head>
+<body>
+<main>
+<h1>Eğitmen paneli</h1>
+<p class="kucuk" id="kapsam"></p>
+<p><a class="btn ikincil" href="/final-yazdir">Basılı final kitapçığı</a></p>
+<div class="kart" style="overflow:auto"><table id="tablo"><tr><td>Yükleniyor…</td></tr></table></div>
+<p class="kucuk">Kazanım = 1. gün son − ön değerlendirme. Karne: konu soruları %40, tamamlama %20, final %40; başarı toplam 70 ve final en az 50.</p>
+<div class="kart" id="acikKart"><h2 style="margin-top:0">Açık uçlu cevaplar</h2><div id="acik" class="kucuk">Yükleniyor…</div></div>
+</main>
+<script>
+let KISILER = [];
+async function basiliGir(id, ad) {
+const v = prompt(`${ad} için basılı finalde doğru sayısı (0–${FINAL.sorular.length}):`);
+if (v === null) return;
+const n = parseInt(v, 10);
+if (isNaN(n) || n < 0 || n > FINAL.sorular.length) return alert('Geçersiz sayı.');
+const { error } = await sb.from('test_sonuclari').insert({ kullanici_id: id, test_kodu: 'final-basili', puan: n, toplam: FINAL.sorular.length, cevaplar: { giren: 'egitmen' } });
+if (error) return alert('Kaydedilemedi. Veritabanında eğitmen izni tanımlı olmayabilir.\n' + error.message);
+location.reload();
+}
+(async () => {
+const p = await ustMenu('egitmen');
+if (!p) return;
+if (p.rol === 'katilimci') { document.getElementById('tablo').innerHTML = '<tr><td>Bu sayfa yalnızca eğitmenler içindir.</td></tr>'; return; }
+document.getElementById('kapsam').textContent = p.rol === 'yonetici' ? 'Tüm gruplar' : 'Kendi grubunuz';
+const [kisi, sonuc] = await Promise.all([
+sb.from('profiller').select('id, ad_soyad, eposta, rol, grup:gruplar!profiller_grup_id_fkey(ad)').order('ad_soyad'),
+sb.from('test_sonuclari').select('kullanici_id, test_kodu, puan, toplam, olusturma, cevaplar').order('olusturma')
+]);
+const tum = sonuc.data || [], son = {}, kisiSatir = {};
+tum.forEach(r => { son[r.kullanici_id + r.test_kodu] = r; (kisiSatir[r.kullanici_id] ||= []).push(r); });
+KISILER = (kisi.data || []).filter(k => k.rol === 'katilimci');
+const f1 = x => (Math.round(x * 10) / 10).toLocaleString('tr-TR');
+const satir = KISILER.map(k => {
+const on = son[k.id + 'g1-on'], sn = son[k.id + 'g1-son'];
+const kaz = on && sn ? sn.puan - on.puan : '';
+const K = karneHesapla(kisiSatir[k.id] || []);
+return `<tr><td>${kacis(k.ad_soyad)}<div class="kucuk">${kacis(k.eposta)}</div></td><td>${k.grup ? kacis(k.grup.ad) : '-'}</td>
+<td>${on ? on.puan + '/' + on.toplam : '-'} → ${sn ? sn.puan + '/' + sn.toplam : '-'} <span class="kucuk">${kaz === '' ? '' : '(' + (kaz >= 0 ? '+' : '') + kaz + ')'}</span></td>
+<td>${K.bitenSayisi}/${K.konuSayisi}</td>
+<td>${K.finalYuzde === null ? `<button class="btn cizgi" style="padding:4px 8px;font-size:13px" onclick="basiliGir('${k.id}', '${kacis(k.ad_soyad).replace(/'/g, '')}')">Basılı gir</button>` : '%' + Math.round(K.finalYuzde) + (K.finalSatir.test_kodu === 'final-basili' ? ' (basılı)' : '')}</td>
+<td><b>${f1(K.toplam)}</b> ${K.basarili ? '<span class="rozet ok">Başarılı</span>' : ''}<div><a class="kucuk" href="/karne?kisi=${k.id}">Karne</a></div></td></tr>`;
+});
+document.getElementById('tablo').innerHTML = '<tr><th>Katılımcı</th><th>Grup</th><th>1. gün ön → son</th><th>Konu</th><th>Final</th><th>Toplam</th></tr>' +
+(satir.join('') || '<tr><td colspan="6">Henüz katılımcı yok.</td></tr>');
+const adi = Object.fromEntries(KISILER.map(k => [k.id, k.ad_soyad]));
+const acik = tum.filter(r => r.test_kodu.startsWith('konu-') && r.cevaplar && r.cevaplar.acik && Object.values(r.cevaplar.acik).some(Boolean) && adi[r.kullanici_id]);
+document.getElementById('acik').innerHTML = acik.length ? acik.map(r => `<p><b>${kacis(adi[r.kullanici_id])}</b> · ${r.test_kodu.slice(5)}<br>${Object.values(r.cevaplar.acik).filter(Boolean).map(kacis).join('<br>')}</p>`).join('') : 'Henüz açık uçlu cevap yok.';
+})();
+</script>
+</body></html>

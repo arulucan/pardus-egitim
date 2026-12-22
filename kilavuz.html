@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kılavuz – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script><script src="/js/kilavuzlar.js"></script></head>
+<body>
+<main style="max-width:800px"><div id="alan"></div><p><a href="/kilavuzlar">← Tüm kılavuzlar</a></p></main>
+<script>
+(async () => {
+  if (!await ustMenu('kilavuzlar')) return;
+  const k = KILAVUZLAR.find(x => x.id === new URLSearchParams(location.search).get('id'));
+  const alan = document.getElementById('alan');
+  if (!k) { alan.innerHTML = '<div class="kart">Kılavuz bulunamadı.</div>'; return; }
+  document.title = k.ad + ' – Kılavuz';
+  alan.innerHTML = `<span class="rozet">${k.gun}. Gün · Kılavuz</span><h1>${k.ad}</h1>
+    <div class="not"><b>Neden?</b> ${k.neden}</div>
+    <div class="kart"><h2>Adımlar</h2><ol>${k.adimlar.map(a => `<li>${a}</li>`).join('')}</ol></div>
+    ${k.komutlar ? `<div class="kart"><h2>Komutlar ve ne yaptıkları</h2><table><tr><th>Ortam</th><th>Komut</th><th>Ne yapar?</th></tr>
+      ${k.komutlar.map(([o, c, n]) => `<tr><td>${o}</td><td><code>${kacis(c)}</code></td><td>${n}</td></tr>`).join('')}</table></div>` : ''}
+    ${k.gorsel ? k.gorsel.map(g => `<div class="kart"><img src="${g.src}" alt="${kacis(g.alt)}" style="max-width:100%;border-radius:8px"><p class="kucuk">${kacis(g.alt)}</p></div>`).join('') : ''}
+    ${k.ipucu ? `<div class="bilgi"><b>Dikkat / ipucu:</b> ${k.ipucu}</div>` : ''}
+    <p><button class="btn ikincil" id="ok"></button></p>`;
+  const kod = 'kilavuz-' + k.id, b = document.getElementById('ok');
+  const set = await ilerlemem();
+  const yaz = v => b.textContent = v ? '✔ Okudum (geri al)' : 'Okudum, uyguladım';
+  let v = set.has(kod); yaz(v);
+  b.onclick = async () => { b.disabled = true; v ? await geriAl(kod) : await tamamla(kod); v = !v; yaz(v); b.disabled = false; };
+})();
+</script>
+</body></html>

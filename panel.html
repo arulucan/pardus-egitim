@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panelim – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script></head>
+<body>
+<main>
+<h1 id="selam">Panelim</h1>
+<div class="kart">
+<b>Genel ilerleme</b> <span id="genelY" class="rozet">%0</span>
+<div class="cubuk" style="margin-top:8px"><i id="genelC" style="width:0"></i></div>
+<p class="kucuk" id="grupBilgi"></p>
+</div>
+<div class="bilgi"><b>Eğitimden önce:</b> <a href="/hazirlik">Hazırlık sayfasındaki</a> kurulumları kendi bilgisayarınızda tamamlayın.</div>
+<div class="kart"><b>Değerlendirme</b><p class="kucuk">Konu soruları %40 · tamamlama %20 · final %40. Başarı: toplam 70, finalde en az 50.</p>
+<a class="btn ikincil" href="/karne">Karnem</a> <a class="btn" href="/final">Final sınavı</a></div>
+<h2>Günler</h2>
+<div class="izgara" id="gunler"></div>
+</main>
+<script>
+const GUNLER = [
+{ no: 1, ad: 'Tanı ve Kur', ozet: 'Özgür yazılım, Pardus sürümleri, USB hazırlama, kurulum, disk ve USB sorunları', icerik: GUN1_ICERIK, acik: true },
+{ no: 2, ad: 'Tahtaya Giriş ve Oturum', ozet: 'Kullanıcı türleri, karekod, USB anahtar, masaüstü, dosyalar', icerik: [], acik: true },
+{ no: 3, ad: 'Tahtayla Ders Anlatmak', ozet: 'Kalemler, PDF, sınıf araçları, Sınırlı Erişim', icerik: [], acik: true },
+{ no: 4, ad: 'Program, Ayarlar ve Sorun Giderme', ozet: 'ETA Kayıt, program kurma, ayarlar, onarım, arıza bildirme', icerik: [], acik: true },
+{ no: 5, ad: 'Terminale Giriş ve Değerlendirme', ozet: 'Terminal, sorun çözme mantığı, final', icerik: [], acik: true }
+];
+(async () => {
+const p = await ustMenu('panel');
+if (!p) return;
+document.getElementById('selam').textContent = 'Merhaba ' + (p.ad_soyad || '');
+document.getElementById('grupBilgi').textContent = (p.grup ? p.grup.ad : 'Grup atanmadı') + ' · Rol: ' + p.rol;
+const set = await ilerlemem();
+const tum = GUNLER.flatMap(g => g.icerik);
+const g = tum.length ? yuzde(set, tum) : 0;
+document.getElementById('genelY').textContent = '%' + g;
+document.getElementById('genelC').style.width = g + '%';
+document.getElementById('gunler').innerHTML = GUNLER.map(d => {
+const y = d.icerik.length ? yuzde(set, d.icerik) : 0;
+return `<div class="kart"><span class="rozet ${d.acik ? (y === 100 ? 'ok' : '') : 'kilit'}">${d.no}. Gün${d.icerik.length ? ' · %' + y : ''}</span>
+<h2 style="margin:.4em 0">${d.ad}</h2><p class="kucuk">${d.ozet}</p>
+${d.acik ? `${d.icerik.length ? `<div class="cubuk"><i style="width:${y}%"></i></div>` : ''}<p><a class="btn ikincil" href="/gun?no=${d.no}">Güne git</a></p>` : ''}</div>`;
+}).join('');
+})();
+</script>
+</body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final sınavı – basılı kitapçık</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script><script src="/js/final.js"></script>
+<style>
+.kitap{background:#fff;padding:24px;border-radius:12px}
+.kitap h1{font-size:20px;text-align:center}.kitap .ust2{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:14px;margin:12px 0 18px}
+.kitap .ust2 span{border-bottom:1px solid #999;display:block;padding:6px 0}
+.ks{break-inside:avoid;margin:0 0 12px;font-size:14px}.ks ol{list-style:upper-alpha;margin:4px 0 0;padding-left:26px}
+.iki{columns:2;column-gap:28px}.anahtar td,.anahtar th{text-align:center;font-size:13px;padding:4px}
+@media print{header,footer,.yazdirma{display:none!important}main{padding:0!important;max-width:none!important}.kitap{padding:0}body{background:#fff}.sayfa{break-before:page}}
+</style></head>
+<body>
+<main style="max-width:900px">
+<div class="yazdirma kart"><b>Basılı final kitapçığı.</b> Yalnızca eğitmenler görür. Yazdırırken “Başlık ve altbilgi” kapatın.
+<p><button class="btn ikincil" onclick="print()">Kitapçığı yazdır</button> <button class="btn cizgi" id="anBtn">Cevap anahtarını göster</button>
+<a href="/egitmen">Basılı puan girişi: Eğitmen sayfası</a></p></div>
+<div id="alan"></div>
+</main>
+<script>
+(async () => {
+const p = await ustMenu('egitmen'); if (!p) return;
+if (p.rol !== 'egitmen' && p.rol !== 'yonetici') { document.getElementById('alan').innerHTML = '<div class="kart">Bu sayfa yalnızca eğitmenler içindir.</div>'; document.querySelector('.yazdirma').remove(); return; }
+const H = 'ABCD';
+document.getElementById('alan').innerHTML = `<div class="kitap">
+<h1>${FINAL.baslik}</h1>
+<p style="text-align:center;font-size:13px;margin:0">Beylikdüzü İlçe Millî Eğitim Müdürlüğü · FATİH Projesi · ${FINAL.sorular.length} soru · ${FINAL.sure} dakika</p>
+<div class="ust2"><span>Ad soyad:</span><span>Grup:</span><span>Okul:</span><span>Tarih:</span></div>
+<p style="font-size:13px">Her sorunun tek doğru cevabı vardır. Doğru seçeneği yuvarlak içine alın. Not ve asistan kullanılmaz.</p>
+<div class="iki">${FINAL.sorular.map((q, i) => `<div class="ks"><b>${i + 1}.</b> ${kacis(q.s)}<ol>${q.c.map(c => `<li>${kacis(c)}</li>`).join('')}</ol></div>`).join('')}</div>
+<div id="anahtar" class="sayfa" style="display:none"><h1>Cevap anahtarı (eğitmen için)</h1>
+<table class="anahtar"><tr>${FINAL.sorular.map((q, i) => `<th>${i + 1}</th>`).join('')}</tr><tr>${FINAL.sorular.map(q => `<td><b>${H[q.d]}</b></td>`).join('')}</tr></table>
+<p style="font-size:13px">Puan: doğru sayısı / ${FINAL.sorular.length}. Basılı puanı Eğitmen sayfasından siteye işleyin.</p></div></div>`;
+document.getElementById('anBtn').onclick = () => { const a = document.getElementById('anahtar'); a.style.display = a.style.display === 'none' ? '' : 'none'; };
+})();
+</script>
+</body></html>

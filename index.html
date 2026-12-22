@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pardus Öğretmen Eğitimi – Giriş</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script></head>
+<body>
+<header><div class="ust"><b>Pardus <span>Öğretmen Eğitimi</span></b></div></header>
+<main style="max-width:460px">
+  <h1>Hoş geldiniz</h1>
+  <p class="kucuk">Beylikdüzü İlçe MEM · FATİH Projesi · Pardus Masaüstü ve ETAP eğitimi</p>
+  <div class="kart">
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn ikincil" id="sGiris">Giriş yap</button>
+      <button class="btn cizgi" id="sKayit">Kayıt ol</button>
+    </div>
+    <form id="form">
+      <div id="kayitAlan" class="gizli">
+        <label>Ad Soyad</label><input id="ad" autocomplete="name">
+        <label>Grubum (eğitmeninize göre)</label><select id="grup"></select>
+      </div>
+      <label>E-posta</label><input id="eposta" type="email" required autocomplete="email">
+      <label>Şifre (en az 6 karakter)</label><input id="sifre" type="password" required minlength="6" autocomplete="current-password">
+      <button class="btn" id="gonder" type="submit">Giriş yap</button>
+      <p id="mesaj" class="kucuk"></p>
+    </form>
+  </div>
+  <div class="not kucuk">Kişisel veri: Sitede yalnızca ad soyad, e-posta ve grup bilgisi tutulur. T.C. kimlik numarası istenmez.</div>
+</main>
+<script>
+let kayit = false;
+const $ = id => document.getElementById(id);
+function mod(k) {
+  kayit = k;
+  $('kayitAlan').classList.toggle('gizli', !k);
+  $('gonder').textContent = k ? 'Kayıt ol' : 'Giriş yap';
+  $('sGiris').className = 'btn ' + (k ? 'cizgi' : 'ikincil');
+  $('sKayit').className = 'btn ' + (k ? 'ikincil' : 'cizgi');
+  $('sifre').autocomplete = k ? 'new-password' : 'current-password';
+}
+$('sGiris').onclick = () => mod(false);
+$('sKayit').onclick = () => mod(true);
+(async () => {
+  if (await oturum(false)) location.href = '/panel';
+  const { data } = await sb.from('gruplar').select('id, ad').order('id');
+  $('grup').innerHTML = (data || []).map(g => `<option value="${g.id}">${kacis(g.ad)}</option>`).join('');
+})();
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('mesaj').textContent = 'Lütfen bekleyin…';
+  const email = $('eposta').value.trim(), password = $('sifre').value;
+  let r;
+  if (kayit) {
+    if (!$('ad').value.trim()) { $('mesaj').textContent = 'Ad soyad giriniz.'; return; }
+    r = await sb.auth.signUp({ email, password, options: { data: { ad_soyad: $('ad').value.trim(), grup_id: $('grup').value } } });
+    if (!r.error && !r.data.session) { $('mesaj').textContent = 'Kayıt alındı. E-postanıza gelen onay bağlantısına tıklayıp giriş yapın.'; return; }
+  } else {
+    r = await sb.auth.signInWithPassword({ email, password });
+  }
+  if (r.error) {
+    const m = r.error.message;
+    $('mesaj').textContent = m.includes('Invalid login') ? 'E-posta veya şifre hatalı.' :
+      m.includes('already registered') ? 'Bu e-posta zaten kayıtlı; Giriş yap sekmesini kullanın.' : 'Hata: ' + m;
+    return;
+  }
+  location.href = '/panel';
+};
+</script>
+</body></html>

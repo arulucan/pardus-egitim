@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asistan – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script>
+<style>
+#akis{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.mesaj{padding:10px 14px;border-radius:12px;max-width:92%;white-space:pre-wrap;line-height:1.5}
+.mesaj.ben{align-self:flex-end;background:var(--lacivert);color:#fff}
+.mesaj.bot{align-self:flex-start;background:#eef2f9}
+.mesaj.hata{align-self:center;background:#fbebeb;color:#8a1020}
+#form{display:flex;gap:8px;margin-top:12px}#soru{flex:1;padding:10px;border:1px solid #cfd6e4;border-radius:10px;font:inherit;resize:vertical;min-height:44px}
+</style></head>
+<body>
+<main style="max-width:800px">
+  <h1>Pardus Asistanı</h1>
+  <div class="kart">
+    <p class="kucuk">Pardus, ETAP tahtası ve eğitimdeki konular hakkında kısa sorular sorun. Günde 15 soru hakkınız var.
+    Asistan yanılabilir; önemli işlemlerden (format, BIOS) önce eğitmeninize ya da BT sorumlusuna danışın. Parola, TC kimlik no gibi kişisel bilgi yazmayın.</p>
+    <div id="akis"></div>
+    <form id="form"><textarea id="soru" maxlength="500" placeholder="Örn. USB bellek tahtada görünmüyor, ne yapmalıyım?" required></textarea>
+    <button class="btn" id="gonder">Sor</button></form>
+    <p class="kucuk" id="kalan"></p>
+  </div>
+</main>
+<script>
+ustMenu('asistan');
+const akis = document.getElementById('akis'), gecmis = [];
+function temiz(t) { return t.replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^#+\s*/gm, '').replace(/^\*\((.*)\)\*$/gm, '($1)'); }
+function ekle(metin, sinif) { const d = document.createElement('div'); d.className = 'mesaj ' + sinif; d.textContent = temiz(metin); akis.append(d); d.scrollIntoView({block:'nearest'}); return d; }
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const kutu = document.getElementById('soru'), btn = document.getElementById('gonder');
+  const soru = kutu.value.trim(); if (!soru) return;
+  const s = await oturum(); if (!s) return;
+  ekle(soru, 'ben'); kutu.value = ''; btn.disabled = true;
+  const bekle = ekle('Yanıt hazırlanıyor…', 'bot');
+  try {
+    const r = await fetch('/api/asistan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token },
+      body: JSON.stringify({ soru, gecmis }) });
+    const j = await r.json();
+    if (j.cevap) { bekle.textContent = temiz(j.cevap); gecmis.push({ rol: 'user', metin: soru }, { rol: 'assistant', metin: j.cevap }); }
+    else { bekle.remove(); ekle(j.hata || 'Bir sorun oluştu.', 'hata'); }
+    if (typeof j.kalan === 'number') document.getElementById('kalan').textContent = 'Bugün kalan soru hakkınız: ' + j.kalan;
+  } catch { bekle.remove(); ekle('Bağlantı kurulamadı; internetinizi kontrol edin.', 'hata'); }
+  btn.disabled = false;
+});
+</script>
+</body></html>

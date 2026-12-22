@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Değerlendirme – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script><script src="/js/testler.js"></script></head>
+<body>
+<main style="max-width:760px">
+<span class="rozet" id="tur"></span>
+<h1 id="baslik">Değerlendirme</h1>
+<div id="alan"></div>
+</main>
+<script>
+const kod = new URLSearchParams(location.search).get('kod') || '';
+const [gun, tur] = kod.split('-');
+const T = TESTLER[gun];
+const alan = document.getElementById('alan');
+const sira = T ? T.sorular.map((_, i) => i).sort(() => Math.random() - .5) : [];
+
+function formCiz() {
+alan.innerHTML = `<form id="f">${sira.map((i, n) => {
+const q = T.sorular[i];
+return `<div class="kart soru"><b>${n + 1}. ${kacis(q.s)}</b>${q.c.map((c, j) =>
+`<label id="l${i}_${j}"><input type="radio" name="q${i}" value="${j}" required>${kacis(c)}</label>`).join('')}
+<div id="a${i}" class="kucuk gizli"></div></div>`;
+}).join('')}<button class="btn" id="gonder">Gönder</button> <span id="m" class="kucuk"></span></form>`;
+document.getElementById('f').onsubmit = gonder;
+}
+
+async function gonder(e) {
+e.preventDefault();
+const cevaplar = {}; let puan = 0;
+T.sorular.forEach((q, i) => {
+const v = document.querySelector(`input[name=q${i}]:checked`);
+cevaplar[i] = v ? +v.value : null;
+if (cevaplar[i] === q.d) puan++;
+});
+document.getElementById('gonder').disabled = true;
+const { error } = await sb.from('test_sonuclari').insert({ test_kodu: kod, puan, toplam: T.sorular.length, cevaplar });
+if (error) { document.getElementById('m').textContent = 'Kaydedilemedi: ' + error.message; document.getElementById('gonder').disabled = false; return; }
+await tamamla(kod);
+if (tur === 'on') {
+alan.innerHTML = `<div class="kart"><h2>Teşekkürler!</h2><p>Ön değerlendirme puanınız: <b>${puan} / ${T.sorular.length}</b></p>
+<p class="kucuk">Doğru cevaplar ve açıklamalar günün sonundaki son değerlendirmede gösterilecek.</p>
+<a class="btn ikincil" href="/gun?no=${gun.slice(1)}">Güne dön</a></div>`;
+} else {
+T.sorular.forEach((q, i) => {
+document.getElementById(`l${i}_${q.d}`).classList.add('dogru');
+if (cevaplar[i] !== q.d && cevaplar[i] !== null) document.getElementById(`l${i}_${cevaplar[i]}`).classList.add('yanlis');
+const a = document.getElementById('a' + i); a.textContent = q.a; a.classList.remove('gizli');
+});
+document.querySelectorAll('#f input').forEach(x => x.disabled = true);
+const on = await sonPuan(gun + '-on');
+document.getElementById('gonder').outerHTML = '';
+alan.insertAdjacentHTML('afterbegin', `<div class="kart"><h2>Sonuç: ${puan} / ${T.sorular.length}</h2>
+${on !== null ? `<p>Ön değerlendirme: ${on} / ${T.sorular.length} → <b>${puan - on >= 0 ? '+' : ''}${puan - on}</b> kazanım</p>` : ''}
+<p class="kucuk">Aşağıda doğru cevaplar yeşil, hatalı seçimleriniz kırmızı gösterildi.</p>
+<a class="btn ikincil" href="/gun?no=${gun.slice(1)}">Güne dön</a></div>`);
+scrollTo(0, 0);
+}
+}
+
+async function sonPuan(k) {
+const { data } = await sb.from('test_sonuclari').select('puan').eq('test_kodu', k).order('olusturma', { ascending: false }).limit(1);
+return data && data.length ? data[0].puan : null;
+}
+
+(async () => {
+if (!await ustMenu('panel')) return;
+if (!T || !['on', 'son'].includes(tur)) { alan.innerHTML = '<div class="kart">Test bulunamadı.</div>'; return; }
+document.getElementById('baslik').textContent = T.baslik;
+document.getElementById('tur').textContent = tur === 'on' ? 'Ön değerlendirme' : 'Son değerlendirme';
+const onPuan = await sonPuan(gun + '-on');
+if (tur === 'on' && onPuan !== null) {
+alan.innerHTML = `<div class="kart"><p>Ön değerlendirmeyi tamamladınız. Puanınız: <b>${onPuan} / ${T.sorular.length}</b></p>
+<a class="btn ikincil" href="/gun?no=${gun.slice(1)}">Güne dön</a></div>`; return;
+}
+if (tur === 'son' && onPuan === null) {
+alan.innerHTML = `<div class="kart"><p>Önce ön değerlendirmeyi yapmalısınız.</p><a class="btn" href="/test?kod=${gun}-on">Ön değerlendirme</a></div>`; return;
+}
+formCiz();
+})();
+</script>
+</body></html>

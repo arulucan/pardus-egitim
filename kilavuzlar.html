@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kılavuzlar – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script><script src="/js/kilavuzlar.js"></script></head>
+<body>
+<main>
+  <h1>Araç ve uygulama kılavuzları</h1>
+  <p class="kucuk">Eğitimde kullandığımız her araç için adım adım anlatım. Windows karşılıkları da verilmiştir.</p>
+  <div class="izgara" id="liste"></div>
+</main>
+<script>
+(async () => {
+  if (!await ustMenu('kilavuzlar')) return;
+  document.getElementById('liste').innerHTML = KILAVUZLAR.map(k =>
+    `<a class="kart" style="text-decoration:none;color:inherit" href="/kilavuz?id=${k.id}">
+      <span class="rozet">${k.gun}. Gün</span><h2 style="margin:.4em 0;font-size:17px">${k.ad}</h2><p class="kucuk">${k.kisa}</p></a>`).join('');
+})();
+</script>
+</body></html>

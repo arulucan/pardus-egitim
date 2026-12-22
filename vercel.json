@@ -1,0 +1,1 @@
+{"cleanUrls": true, "crons": [{"path": "/api/canli-tut", "schedule": "17 4 * * *"}]}

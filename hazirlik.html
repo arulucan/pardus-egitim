@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hazırlık – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script></head>
+<body>
+<main style="max-width:800px">
+  <h1>Eğitimden önce hazırlık</h1>
+  <p>Eğitime <b>kendi dizüstü bilgisayarınızla</b> geleceksiniz. İlk gün kurulumla vakit kaybetmemek için aşağıdakileri önceden yapın.</p>
+  <div class="kart"><h2>Bilgisayarınız için önerilen</h2>
+    <ul><li>En az <b>8 GB RAM</b> (4 GB ile çalışır ama yavaştır)</li><li>En az <b>40 GB boş disk</b></li><li>Şarj aleti</li><li>Boş, içi yedeklenmiş <b>8 GB+ USB bellek</b></li></ul></div>
+  <div class="kart"><h2>Yapılacaklar</h2><ol id="liste"></ol></div>
+  <div class="bilgi">Bir adımda takılırsanız eğitimin ilk saatinde birlikte tamamlarız; endişelenmeyin.</div>
+</main>
+<script>
+const ADIM = [
+  ['hz-vbox', 'VirtualBox’ı kurun', 'virtualbox'],
+  ['hz-iso', 'Pardus ETAP ve Pardus Masaüstü ISO dosyalarını indirip MD5 ile doğrulayın', 'iso-md5'],
+  ['hz-rufus', 'Rufus veya Ventoy’u indirin', 'rufus'],
+  ['hz-sanal', 'VirtualBox’ta yeni sanal makine açılabildiğini deneyin (sanallaştırma hatası alıyorsanız not edin)', 'virtualbox']
+];
+(async () => {
+  if (!await ustMenu('hazirlik')) return;
+  const set = await ilerlemem();
+  const ciz = () => document.getElementById('liste').innerHTML = ADIM.map(([k, t, g]) =>
+    `<li class="ders" style="margin-bottom:10px"><input type="checkbox" data-k="${k}" ${set.has(k) ? 'checked' : ''}><span>${t} · <a href="/kilavuz?id=${g}">kılavuz</a></span></li>`).join('');
+  ciz();
+  document.getElementById('liste').onchange = async e => {
+    const k = e.target.dataset.k; if (!k) return;
+    if (e.target.checked) { await tamamla(k); set.add(k); } else { await geriAl(k); set.delete(k); }
+  };
+})();
+</script>
+</body></html>

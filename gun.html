@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gün – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script><script src="/js/testler.js"></script>
+<script>
+const GNO = parseInt(new URLSearchParams(location.search).get('no')) || 1;
+if (GNO === 1) location.replace('/gun1');
+document.write('<script src="/js/icerik/g' + GNO + '.js"><\/script>');
+</script></head>
+<body>
+<main>
+<span class="rozet" id="rz"></span>
+<h1 id="bas">Gün</h1>
+<div class="kart"><b>Günün ilerlemesi</b> <span id="y" class="rozet">%0</span><div class="cubuk" style="margin-top:8px"><i id="c" style="width:0"></i></div>
+<p class="kucuk">Her konunun sonundaki soruları cevaplayınca konu tamamlanır. Puana ilk denemeniz girer. <a href="/karne">Karnem</a></p></div>
+<div class="kart" id="onKart" style="display:none"><h2>Ön değerlendirme</h2><p id="onDurum"></p></div>
+<h2>Dersler</h2>
+<div id="dersler"></div>
+<div class="kart" id="sonKart" style="display:none"><h2>Son değerlendirme</h2><p id="sonDurum"></p></div>
+<p><a href="/panel">← Panelime dön</a> · <a href="#" id="sunum" target="_blank" rel="noopener">Günün sunumu</a></p>
+</main>
+<script>
+(async () => {
+if (!(await ustMenu('panel'))) return;
+document.getElementById('rz').textContent = GNO + '. Gün';
+document.getElementById('bas').textContent = GUN.ad;
+document.getElementById('sunum').href = GUN.sunum;
+const s = await oturum();
+const { data } = await sb.from('test_sonuclari').select('test_kodu').eq('kullanici_id', s.user.id).like('test_kodu', `konu-g${GNO}-%`);
+const bitti = new Set((data || []).map(r => r.test_kodu.slice(5)));
+const tum = GUN.dersler.flatMap(d => (d.konular || []).map(k => `g${GNO}-d${d.no}-${k.id}`));
+const y = tum.length ? Math.round(100 * tum.filter(k => bitti.has(k)).length / tum.length) : 0;
+document.getElementById('y').textContent = '%' + y; document.getElementById('c').style.width = y + '%';
+document.getElementById('dersler').innerHTML = GUN.dersler.map(d => {
+const ks = d.konular || [];
+const b = ks.filter(k => bitti.has(`g${GNO}-d${d.no}-${k.id}`)).length;
+return `<div class="kart"><span class="rozet ${ks.length && b === ks.length ? 'ok' : (ks.length ? '' : 'kilit')}">${d.no}. ders${ks.length ? ` · ${b}/${ks.length} konu` : ' · hazırlanıyor'}</span>
+<h2 style="margin:.4em 0">${d.ad}</h2>
+${ks.length ? `<p class="kucuk">${ks.map(k => k.ad).join(' · ')}</p><a class="btn ikincil" href="/ders?g=${GNO}&d=${d.no}">${b ? 'Devam et' : 'Derse başla'}</a>`
+: `<p class="kucuk">Bu dersin konu sayfaları hazırlanıyor. Şimdilik <a href="${GUN.sunum}" target="_blank" rel="noopener">sunumdan</a> izleyin.</p>`}</div>`;
+}).join('');
+if (typeof TESTLER !== 'undefined' && TESTLER['g' + GNO]) {
+const set = await ilerlemem();
+document.getElementById('onKart').style.display = document.getElementById('sonKart').style.display = '';
+const on = set.has(`g${GNO}-on`);
+document.getElementById('onDurum').innerHTML = on ? '<span class="rozet ok">Tamamlandı</span>' : `<a class="btn" href="/test?kod=g${GNO}-on">Ön değerlendirmeye başla</a>`;
+document.getElementById('sonDurum').innerHTML = on ? `<a class="btn" href="/test?kod=g${GNO}-son">Son değerlendirme</a>` : '<span class="rozet kilit">Önce ön değerlendirme</span>';
+}
+})();
+</script>
+</body></html>

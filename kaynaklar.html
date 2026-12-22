@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaynaklar – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script></head>
+<body>
+<main style="max-width:800px">
+  <h1>Kaynaklar ve destek</h1>
+  <div class="kart"><h2>Resmî siteler</h2><ul>
+    <li><a href="https://www.pardus.org.tr" target="_blank" rel="noopener">pardus.org.tr</a> – Pardus ana sayfa</li>
+    <li><a href="https://indir.pardus.org.tr" target="_blank" rel="noopener">indir.pardus.org.tr</a> – ISO deposu</li>
+    <li><a href="https://belge.pardus.org.tr" target="_blank" rel="noopener">belge.pardus.org.tr</a> – Belgeler</li>
+    <li><a href="https://uzem.pardus.org.tr" target="_blank" rel="noopener">uzem.pardus.org.tr</a> – Uzaktan eğitim</li>
+    <li><a href="https://rehber.etap.org.tr/sikca-sorulan-sorular" target="_blank" rel="noopener">rehber.etap.org.tr</a> – ETAP rehberi ve SSS</li>
+    <li><a href="https://forum.pardus.org.tr/c/projeler/etap/29" target="_blank" rel="noopener">Pardus Forum – ETAP</a></li>
+    <li><a href="https://fatihpys.eba.gov.tr" target="_blank" rel="noopener">fatihpys.eba.gov.tr</a> – FATİH PYS</li>
+  </ul></div>
+  <div class="kart"><h2>Destek hatları</h2><ul>
+    <li>MEBİM: <b>444 0 632</b></li><li>bilgi@pardus.org.tr</li><li>pardus@eba.gov.tr</li></ul></div>
+  <div class="kart"><h2>Sunumlar</h2><ul id="sunumlar"></ul></div>
+</main>
+<script>
+(async () => {
+  if (!await ustMenu('kaynaklar')) return;
+  document.getElementById('sunumlar').innerHTML = Object.entries(SUNUM).map(([g, u]) =>
+    `<li><a href="${u}" target="_blank" rel="noopener">${g.replace('g', '')}. Gün sunumu</a></li>`).join('');
+})();
+</script>
+</body></html>

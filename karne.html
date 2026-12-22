@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karnem – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script>
+<script src="/js/icerik/g2.js"></script><script src="/js/icerik/g3.js"></script><script src="/js/icerik/g4.js"></script><script src="/js/icerik/g5.js"></script>
+<script src="/js/puan.js"></script>
+<style>.buyuk{font-size:40px;font-weight:800;color:var(--lacivert)}@media print{header,footer,.yazdirma{display:none}}</style></head>
+<body>
+<main style="max-width:860px">
+<h1>Kursiyer karnesi</h1>
+<div id="alan"><div class="kart">Hesaplanıyor…</div></div>
+<p class="yazdirma"><button class="btn ikincil" onclick="print()">Yazdır</button> <a href="/panel">← Panelime dön</a></p>
+</main>
+<script>
+(async () => {
+const p = await ustMenu('panel'); if (!p) return;
+const qs = new URLSearchParams(location.search), kisi = qs.get('kisi');
+let uid = (await oturum()).user.id, ad = p.ad_soyad, grup = p.grup ? p.grup.ad : '';
+if (kisi && (p.rol === 'egitmen' || p.rol === 'yonetici')) {
+uid = kisi;
+const { data } = await sb.from('profiller').select('ad_soyad, grup:gruplar!profiller_grup_id_fkey(ad)').eq('id', kisi).single();
+ad = data ? data.ad_soyad : ''; grup = data && data.grup ? data.grup.ad : '';
+}
+const { data: satirlar } = await sb.from('test_sonuclari').select('test_kodu, puan, toplam, olusturma').eq('kullanici_id', uid);
+const K = karneHesapla(satirlar || []);
+const f1 = x => (Math.round(x * 10) / 10).toLocaleString('tr-TR');
+const gunler = [...new Set(K.konular.map(k => k.gun))];
+document.getElementById('alan').innerHTML = `
+<div class="kart"><p style="margin:0"><b>${kacis(ad)}</b> · ${kacis(grup)}</p>
+<p class="kucuk">Beylikdüzü İlçe Millî Eğitim Müdürlüğü · FATİH Projesi · Pardus Öğretmen Eğitimi</p>
+<div style="display:flex;gap:30px;flex-wrap:wrap;align-items:center">
+<div><div class="kucuk">Toplam puan</div><div class="buyuk">${f1(K.toplam)}</div></div>
+<div><span class="rozet ${K.basarili ? 'ok' : ''}" style="font-size:15px;padding:6px 14px">${K.finalYuzde === null ? 'Final bekleniyor' : (K.basarili ? 'Başarılı' : 'Başarı ölçütü karşılanmadı')}</span>
+<div class="kucuk" style="margin-top:6px">Başarı: toplam en az ${BASARI.toplam} ve finalde en az ${BASARI.final}</div></div></div></div>
+<div class="kart"><table><tr><th>Bileşen</th><th>Ağırlık</th><th>Durum</th><th>Puan</th></tr>
+<tr><td>Konu sonu soruları (ilk deneme)</td><td>%${AGIRLIK.konu}</td><td>${K.bitenSayisi}/${K.konuSayisi} konu</td><td>${f1(K.p.konu)}</td></tr>
+<tr><td>Tamamlama ve açık uçlu sorular</td><td>%${AGIRLIK.tamamlama}</td><td>${K.bitenSayisi}/${K.konuSayisi} konu tamam</td><td>${f1(K.p.tamamlama)}</td></tr>
+<tr><td>Final sınavı${K.finalSatir && K.finalSatir.test_kodu === 'final-basili' ? ' (basılı)' : ''}</td><td>%${AGIRLIK.final}</td><td>${K.finalYuzde === null ? 'yapılmadı' : '%' + f1(K.finalYuzde)}</td><td>${f1(K.p.final)}</td></tr>
+<tr><td colspan="3"><b>Toplam</b></td><td><b>${f1(K.toplam)}</b></td></tr></table>
+<p class="kucuk">Tahtadaki uygulamalar puanlanmaz. Puan, sitede yayımlanmış konu sayfalarına göre hesaplanır.</p></div>
+${gunler.map(g => `<div class="kart"><h2 style="margin-top:0">${g}. gün</h2><table><tr><th>Ders · konu</th><th>İlk deneme</th></tr>
+${K.konular.filter(k => k.gun === g).map(k => { const r = K.ilk[k.kod]; return `<tr><td>${k.ders}. ders · ${kacis(k.ad)}</td><td>${r ? r.puan + '/' + r.toplam : '<span class="kucuk">yapılmadı</span>'}</td></tr>`; }).join('')}</table></div>`).join('')}
+<p class="kucuk">Oluşturma: ${new Date().toLocaleString('tr-TR')}</p>`;
+})();
+</script>
+</body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final sınavı – Pardus Öğretmen Eğitimi</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script><script src="/js/final.js"></script></head>
+<body>
+<main style="max-width:760px">
+<span class="rozet">Final</span>
+<h1>Final sınavı</h1>
+<div id="alan"><div class="kart">Yükleniyor…</div></div>
+</main>
+<script>
+const alan = document.getElementById('alan');
+(async () => {
+const p = await ustMenu('panel'); if (!p) return;
+const s = await oturum();
+const { data } = await sb.from('test_sonuclari').select('test_kodu, puan, toplam').eq('kullanici_id', s.user.id).in('test_kodu', ['final', 'final-basili']);
+if (data && data.length) {
+const r = data[0];
+alan.innerHTML = `<div class="kart"><h2>Finali tamamladınız</h2><p>Puanınız: <b>${r.puan} / ${r.toplam}</b>${r.test_kodu === 'final-basili' ? ' (basılı sınav)' : ''}</p>
+<a class="btn ikincil" href="/karne">Karneme git</a></div>`;
+return;
+}
+alan.innerHTML = `<div class="kart"><p><b>${FINAL.sorular.length} soru · ${FINAL.sure} dakika önerilir · tek hak.</b></p>
+<ul><li>Sınav eğitmen gözetiminde yapılır. Asistan ve not kullanılmaz.</li><li>Gönderdikten sonra değiştiremezsiniz.</li>
+<li>Finalde en az %50 ve karnede toplam en az 70 puan gerekir.</li></ul>
+<button class="btn" id="basla">Sınava başla</button></div>`;
+document.getElementById('basla').onclick = formCiz;
+})();
+
+function formCiz() {
+const sira = FINAL.sorular.map((_, i) => i).sort(() => Math.random() - .5);
+alan.innerHTML = `<form id="f">${sira.map((i, n) => {
+const q = FINAL.sorular[i];
+return `<div class="kart soru"><b>${n + 1}. ${kacis(q.s)}</b>${q.c.map((c, j) =>
+`<label><input type="radio" name="q${i}" value="${j}">${kacis(c)}</label>`).join('')}</div>`;
+}).join('')}<p id="m" class="kucuk"></p><button class="btn" id="gonder">Sınavı gönder</button></form>`;
+document.getElementById('f').onsubmit = gonder;
+window.onbeforeunload = () => true;
+}
+
+async function gonder(e) {
+e.preventDefault();
+const bos = FINAL.sorular.filter((q, i) => !document.querySelector(`input[name=q${i}]:checked`)).length;
+if (bos && !confirm(`${bos} soru boş. Yine de gönderilsin mi?`)) return;
+const cevaplar = {}; let puan = 0;
+FINAL.sorular.forEach((q, i) => {
+const v = document.querySelector(`input[name=q${i}]:checked`);
+cevaplar[i] = v ? +v.value : null;
+if (cevaplar[i] === q.d) puan++;
+});
+document.getElementById('gonder').disabled = true;
+const { error } = await sb.from('test_sonuclari').insert({ test_kodu: 'final', puan, toplam: FINAL.sorular.length, cevaplar });
+if (error) { document.getElementById('m').textContent = 'Kaydedilemedi: ' + error.message; document.getElementById('gonder').disabled = false; return; }
+window.onbeforeunload = null;
+alan.innerHTML = `<div class="kart"><h2>Sınav gönderildi</h2><p>Puanınız: <b>${puan} / ${FINAL.sorular.length}</b> (%${Math.round(100 * puan / FINAL.sorular.length)})</p>
+<a class="btn ikincil" href="/karne">Karneme git</a></div>`;
+scrollTo(0, 0);
+}
+</script>
+</body></html>

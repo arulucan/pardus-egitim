@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1. Gün – Tanı ve Kur</title><link rel="stylesheet" href="/css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script><script src="/js/kilavuzlar.js"></script></head>
+<body>
+<main>
+  <span class="rozet">1. Gün</span>
+  <h1>Tanı ve Kur</h1>
+  <div class="kart"><b>Günün ilerlemesi</b> <span id="y" class="rozet">%0</span><div class="cubuk" style="margin-top:8px"><i id="c" style="width:0"></i></div></div>
+
+  <div class="kart" id="onKart">
+    <h2>Ön değerlendirme</h2>
+    <p class="kucuk">Güne başlamadan bildiklerinizi görelim. 10 soru, puan yalnızca size ve eğitmeninize görünür. Tek seferliktir.</p>
+    <p id="onDurum"></p>
+  </div>
+
+  <h2>Dersler</h2>
+  <div id="dersler"></div>
+
+  <div class="kart">
+    <h2>Son değerlendirme</h2>
+    <p class="kucuk">Günün sonunda aynı konulardan sorular. Ön değerlendirmeyle karşılaştırılarak kazanımınız ölçülür. Açıklamalar test sonunda gösterilir.</p>
+    <p id="sonDurum"></p>
+  </div>
+  <p><a href="/panel">← Panelime dön</a></p>
+</main>
+<script>
+const DERSLER = [
+  { kod: 'g1-d1', ad: '1. ders · Tanışma, kursun çerçevesi ve özgür yazılım',
+    konu: 'Kursun amacı ve kuralları, sitenin kullanımı · Özgür yazılım ve dört özgürlük · Kamuda açık kaynak: 2023/13 Genelgesi',
+    kilavuz: [] },
+  { kod: 'g1-d2', ad: '2. ders · Pardus’u tanıyalım',
+    konu: 'Linux katmanları · Pardus’un tarihçesi · Sürümler: ETAP, Masaüstü, MEB İdari · İstanbul’da geçiş ve sonraki adımlar',
+    kilavuz: [] },
+  { kod: 'g1-d3', ad: '3. ders · ISO indirme ve kurulum belleği hazırlama',
+    konu: 'indir.pardus.org.tr · MD5 doğrulama · Rufus (DD kipi), Ventoy, Pardus Disk Kalıbı Yazıcı',
+    kilavuz: ['iso-md5', 'rufus', 'ventoy', 'disk-kalibi-yazici'] },
+  { kod: 'g1-d4', ad: '4. ders · BIOS, diskler ve USB sorunları',
+    konu: 'USB’den açılış · Disk bölümleri, Windows ile karşılaştırma · Neden birbirini görmüyor? · USB görünmüyorsa tanı ve onarım',
+    kilavuz: ['bios-usb', 'usb-sorun'] },
+  { kod: 'g1-d5', ad: '5. ders · Sanal makinede kurulum uygulaması',
+    konu: 'VirtualBox’ta sanal makine · ETAP kurulumu (otomatik) · Pardus Masaüstü kurulumu (adım adım) · GRUB ve kurtarma kipi',
+    kilavuz: ['virtualbox', 'konuk-eklentileri', 'etap-kurulum', 'masaustu-kurulum', 'grub'] }
+];
+let set;
+async function ciz() {
+  set = await ilerlemem();
+  const y = yuzde(set, GUN1_ICERIK);
+  document.getElementById('y').textContent = '%' + y;
+  document.getElementById('c').style.width = y + '%';
+  const onYapildi = set.has('g1-on');
+  document.getElementById('onDurum').innerHTML = onYapildi
+    ? '<span class="rozet ok">Tamamlandı</span>'
+    : '<a class="btn" href="/test?kod=g1-on">Ön değerlendirmeye başla</a>';
+  document.getElementById('sonDurum').innerHTML = !onYapildi
+    ? '<span class="rozet kilit">Önce ön değerlendirmeyi yapın</span>'
+    : `<a class="btn" href="/test?kod=g1-son">${set.has('g1-son') ? 'Sonucu gör / tekrar çöz' : 'Son değerlendirmeye başla'}</a>`;
+  document.getElementById('dersler').innerHTML = DERSLER.map(d => `
+    <div class="kart ders">
+      <input type="checkbox" data-kod="${d.kod}" ${set.has(d.kod) ? 'checked' : ''} title="Tamamladım">
+      <div><b>${d.ad}</b><p class="kucuk" style="margin:.3em 0">${d.konu}</p>
+        <a href="${SUNUM.g1}" target="_blank" rel="noopener">Sunum</a>
+        ${d.kilavuz.map(k => ` · <a href="/kilavuz?id=${k}">${(KILAVUZ_ADLARI[k] || k)}</a>`).join('')}
+        <div class="kucuk">${set.has(d.kod) ? '✔ Tamamlandı' : 'Bitirince kutuyu işaretleyin'}</div></div>
+    </div>`).join('');
+  document.querySelectorAll('[data-kod]').forEach(cb => cb.onchange = async () => {
+    cb.disabled = true;
+    if (cb.checked) await tamamla(cb.dataset.kod); else await geriAl(cb.dataset.kod);
+    ciz();
+  });
+}
+(async () => { if (await ustMenu('panel')) ciz(); })();
+</script>
+</body></html>
