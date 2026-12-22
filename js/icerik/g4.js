@@ -67,7 +67,7 @@ cevap: 'Word’ün Linux sürümü yok. Tahtada LibreOffice hazır; ArtCraft’�
 icerik: `
 <table><tr><th>Paket</th><th>Nereden</th><th>Not</th></tr>
 <tr><td><b>LibreOffice</b></td><td>Hazır; Mağaza ya da libreoffice.org (Linux DEB)</td><td>Önerilen; resmî yazışmada kullanılır</td></tr>
-<tr><td><b>ArtCraft</b> (WordCraft, GridCraft, DeckCraft, PdfCraft)</td><td>getartcraft.com › .deb › Paket Kurucu</td><td>0.x sürüm; denemelerde iyi</td></tr>
+<tr><td><b>ArtCraft</b> (WordCraft, GridCraft, DeckCraft, PdfCraft)</td><td>getartcraft.com › .deb › Paket Kurucu</td><td>0.x sürüm; .docx ve .xlsx açıp kaydediyor, yazdırma çalışıyor</td></tr>
 <tr><td>WPS, ONLYOFFICE</td><td>Mağaza'da yok; yalnız Bazaar</td><td>Bilgi amaçlı; WPS “Çok Riskli”</td></tr></table>
 <ul class="m"><li>LibreOffice'te paylaşılacak belge için <b>PDF olarak dışa aktar</b>.</li>
 <li><b>PdfCraft:</b> doldur ve imzala, birleştir, sayfa düzenle, metin tanıma.</li>

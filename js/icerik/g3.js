@@ -143,6 +143,17 @@ icerik: `
 sorular: [
 { tip: 'coktan', s: 'CUPS yönetim sayfası tarayıcıda hangi adresle açılır?', c: ['localhost:631', 'eba.gov.tr', 'pardus.org.tr', '192.168.1.1'], d: 0, a: 'CUPS yazdırma hizmetinin yönetim sayfasıdır.' },
 { tip: 'sirala', s: 'Yazıcı tanınmadığında sıralama hangisidir?', ogeler: ['USB ile tak, Yazıcılar’a bak', 'Yazıcı Ekle › Generic CUPS', 'localhost:631 ile ekle', 'Üreticinin Linux sürücüsü'], a: 'Sürücü en son, BT sorumlusunca.' }
+]},
+{ id: 'k5', ad: 'Güvenli Gözler ve Orage Takvim', slayt: [],
+soru: 'Uzun ders günlerinde hem gözünüzü hem ders planınızı tahtaya hatırlatmak isterseniz hangi iki araca bakarsınız?',
+cevap: 'Güvenli Gözler mola hatırlatır, Orage Takvim ders, toplantı ve etkinlikleri hatırlatıcılarla planlar.',
+icerik: `
+<table><tr><th>Araç</th><th>Ne yapar</th><th>Sınıfta</th></tr>
+<tr><td><b>Güvenli Gözler</b></td><td>Ekrana uzun süre bakmayı izler; belirli aralıklarla mola ve göz egzersizi hatırlatır</td><td>Teneffüs ve uzun etkinliklerde hatırlatıcı; Gece Işığı ile birlikte göz yorgunluğunu azaltır</td></tr>
+<tr><td><b>Orage Takvim</b></td><td>Ders, toplantı ve etkinlik planlama; hatırlatıcı bildirimleri</td><td>Sınav, nöbet ve toplantı hatırlatmaları</td></tr></table>
+<div class="ipucu"><b>NEREDE?</b>İkisi de eğitici eğitiminin ETAP 23.4 sunumunda Yazılım Merkezi'nde gösterildi. Tahtanızda menüde adını yazarak bakın; yoksa BT sorumlusu Mağaza'dan kurar.</div>`,
+sorular: [
+{ tip: 'eslestir', s: 'Aracı işiyle eşleştirin.', sol: ['Güvenli Gözler', 'Orage Takvim', 'Gece Işığı'], sag: ['Mola hatırlatır', 'Etkinlik ve hatırlatıcı planlar', 'Ekranı sıcak renge çevirir'], d: [0, 1, 2], a: 'Üçü de günlük kullanım içindir.' }
 ]}
 ];
 const _G3D4 = [

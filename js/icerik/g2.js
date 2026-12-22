@@ -135,7 +135,8 @@ icerik: `
 <div class="ipucu"><b>İPUCU</b>Fiziksel klavyesi olmayan tahtada parolayı ekran klavyesiyle yazın. Rakamlar çıkmıyorsa Num Lock'a, harfler büyükse Caps Lock'a bakın.</div>`,
 sorular: [
 { tip: 'coktan', s: 'Giriş ekranında karekod ile parola arasında nasıl geçilir?', c: ['Tahtayı yeniden başlatarak', 'Sol alttaki simgeyle', 'Ses düğmesiyle', 'Geçilemez'], d: 1, a: 'Parola ekranında karekod, karekod ekranında anahtar simgesi görünür.' },
-{ tip: 'coktan', s: 'Parola kabul edilmiyor. İlk bakılacak yer neresidir?', c: ['İnternet', 'Caps Lock', 'Ses ayarı', 'Ekran parlaklığı'], d: 1, a: 'Büyük harf açıkken parola yanlış yazılır.' }
+{ tip: 'coktan', s: 'Parola kabul edilmiyor. İlk bakılacak yer neresidir?', c: ['İnternet', 'Caps Lock', 'Ses ayarı', 'Ekran parlaklığı'], d: 1, a: 'Büyük harf açıkken parola yanlış yazılır.' },
+{ tip: 'coktan', s: 'Parolanızdaki rakamlar ekranda çıkmıyor. Hangi tuşa bakılır?', c: ['Caps Lock', 'Num Lock', 'Shift', 'Esc'], d: 1, a: 'Num Lock kapalıyken sağdaki sayı tuşları rakam yazmaz.' }
 ]},
 { id: 'k2', ad: 'Kullanıcı türleri', slayt: [4, 5],
 soru: 'Teneffüste tahtayı öğrencilere bırakacaksınız. Hangi hesap açık kalmalı?',
