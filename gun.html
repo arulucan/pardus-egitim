@@ -4,7 +4,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/app.js"></script><script src="/js/testler.js"></script>
 <script>
 const GNO = parseInt(new URLSearchParams(location.search).get('no')) || 1;
-if (GNO === 1) location.replace('/gun1');
+
 document.write('<script src="/js/icerik/g' + GNO + '.js"><\/script>');
 </script></head>
 <body>
