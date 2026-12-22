@@ -115,6 +115,11 @@ document.getElementById('asIc').innerHTML = `<p style="margin-top:0">Yalnızca <
 <p class="kucuk">Parola, TC kimlik no gibi kişisel bilgi yazmayın. Asistan yanılabilir.</p>`;
 document.getElementById('as').dataset.konu = k.ad;
 }
+function konuMetni() {
+const k = KONULAR.find(x => x.ad === document.getElementById('as').dataset.konu); if (!k) return '';
+const d = document.createElement('div'); d.innerHTML = k.icerik;
+return (k.soru + ' ' + k.cevap + '\n' + d.textContent).replace(/\s+/g, ' ').slice(0, 3000);
+}
 async function asSor(t) {
 const kutu = document.getElementById('asSoru');
 t = (t || kutu.value).trim(); if (!t) return;
@@ -125,7 +130,7 @@ const c = document.createElement('div'); c.style.cssText = 'background:#fdecee;b
 kutu.value = '';
 try {
 const r = await fetch('/api/asistan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token },
-body: JSON.stringify({ soru: `(Konu: ${GNO}. gün, ${DNO}. ders – ${konu}) ${t}`, gecmis: asGecmis }) });
+body: JSON.stringify({ soru: t, konuBaslik: `${GNO}. gün, ${DNO}. ders – ${konu}`, konuMetin: konuMetni(), gecmis: asGecmis }) });
 const j = await r.json();
 if (j.cevap) { c.textContent = j.cevap.replace(/\*\*(.+?)\*\*/g, '$1'); asGecmis.push({ rol: 'user', metin: t }, { rol: 'assistant', metin: j.cevap }); }
 else c.textContent = j.hata || 'Bir sorun oluştu.';
