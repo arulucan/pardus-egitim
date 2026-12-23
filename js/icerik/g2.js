@@ -131,7 +131,9 @@ icerik: `
 <p>Giriş ekranında iki yol vardır: <b>karekod</b> ya da <b>parola</b>.</p>
 <ul class="agacg"><li><b>Sol alt:</b> karekod simgesi karekod ekranına geçer; orada aynı köşede anahtar çıkar, parolaya döner.</li>
 <li><b>Orta:</b> kullanıcı adı ve parola; göz simgesi yazdığınız parolayı gösterir.</li>
-<li><b>Sağ alt:</b> kullanıcı seçimi, <b>ekran klavyesi</b>, kapat ve menü.</li></ul>
+<li><b>Sağ alt:</b> Sınırlı Erişim, <b>ekran klavyesi</b>, kablosuz ağ, kullanıcı değiştir, kapat ve menü (☰).</li>
+<li><b>Num Lock göstergesi:</b> köşede “1” simgesi; rakamlı parolada açık olsun.</li></ul>
+<p class="kucuk">Giriş kutusu ve simgeler tahtaya göre ekranın solunda ya da sağında görünebilir (23.12.2026, Vestel tahtada görüldü). Menü (☰) › Oturum'da <b>Cinnamon</b> seçili kalır; “Cinnamon (Software Rendering)” yalnızca ekran kartı sorununda BT sorumlusunun denediği yedek oturumdur.</p>
 <div class="ipucu"><b>İPUCU</b>Fiziksel klavyesi olmayan tahtada parolayı ekran klavyesiyle yazın. Rakamlar çıkmıyorsa Num Lock'a, harfler büyükse Caps Lock'a bakın.</div>`,
 sorular: [
 { tip: 'coktan', s: 'Giriş ekranında karekod ile parola arasında nasıl geçilir?', c: ['Tahtayı yeniden başlatarak', 'Sol alttaki simgeyle', 'Ses düğmesiyle', 'Geçilemez'], d: 1, a: 'Parola ekranında karekod, karekod ekranında anahtar simgesi görünür.' },

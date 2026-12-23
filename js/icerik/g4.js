@@ -162,11 +162,19 @@ icerik: `
 <tr><td>Arçelik kapanıyor, donuyor</td><td>Kumanda › Enerji Tasarruf Modu: Kapalı</td><td>Öğretmen</td></tr>
 <tr><td>Faz 3 ön panel çalışmıyor</td><td>Kumanda › Ebeveyn Kontrolü: Kapalı</td><td>Öğretmen / BT</td></tr>
 <tr><td>Kalem kayıyor</td><td>Çerçeve temizliği, sonra kalibrasyon</td><td>Öğretmen / BT</td></tr>
-<tr><td>Chrome'da metin seçilemiyor</td><td>Firefox ya da Chrome Metin Seçimi eklentisi</td><td>Öğretmen / BT</td></tr>
+<tr><td>Chrome'da metin seçilemiyor</td><td>Chrome Metin Seçimi eklentisi (C simgesi) ya da Firefox</td><td>Öğretmen / BT</td></tr>
 <tr><td>Güncellemeden sonra yazıcı yok</td><td>CUPS ayar dosyası varsayılana döner</td><td>BT</td></tr></table>
-<div class="ipucu"><b>CHROME METİN SEÇİMİ</b>Paket .deb olarak gelir, Paket Kurucu ile kurulur (yönetici parolası BT'de), tahta yeniden başlatılır; Chrome'da C simgesi çıkar.</div>`,
+<h2>Chrome Metin Seçimi eklentisi (23.12.2026'da denendi)</h2>
+<div class="adim"><div class="n">1</div><div>chrome-metin-secimi_x.x_all.deb dosyasına çift tıklayın; <b>Pardus Paket Kurucu</b> açılır, Yükle (yönetici parolası BT'de).</div></div>
+<div class="adim"><div class="n">2</div><div>“Kuruldu” penceresinden sonra tahtayı <b>yeniden başlatın</b>.</div></div>
+<div class="adim"><div class="n">3</div><div>Chrome'da sağ üstteki <b>C</b> simgesine dokunun. Görünmüyorsa yapboz simgesi (Uzantılar) › Chrome Metin Seçimi › sabitle.</div></div>
+<div class="adim"><div class="n">4</div><div>İlk kullanımda eklenti o siteyi okuma izni ister; simgeye dokununca açılır.</div></div>
+<div class="adim"><div class="n">5</div><div>Metne dokunun: <b>Baş</b> ve <b>Son</b> tutamaçlarını sürükleyin, sağ alttaki panelden <b>Seçimi kopyala</b>. Vazgeç seçimi bırakır, Beni taşı paneli kaydırır.</div></div>
+<div class="uyari"><b>“SİSTEMİNİZDE BOZUK BAĞIMLILIKLAR VAR”</b>Paket Kurucu bu uyarıyla durursa tahtada yarım kalmış güncelleme vardır. Pardus Güncelleyici'yi açıp güncellemelerin bitmesini bekleyin (o sırada “Paket yöneticisi meşgul” der), sonra paketi yeniden açın. Terminal yolu: <code>sudo apt install --fix-broken</code> (BT).</div>
+<p class="kucuk">Adres çubuğunda Chrome'un kendi seçimi (Kes / Kopyala) eklentisiz de çalışır. Tahtadaki Chrome MEB tarafından yönetilir (chrome://management): bazı ayarlar ve eklentiler merkezden belirlenir. Bilgisayardaki HTML dosyalarında kullanmak için Uzantılar › Ayrıntılar › “Dosya URL'lerine erişime izin ver”.</p>`,
 sorular: [
-{ tip: 'eslestir', s: 'Belirtiyi ilk çözümle eşleştirin.', sol: ['Görüntü yok', 'Arçelik kendiliğinden kapanıyor', 'Chrome’da metin seçilemiyor'], sag: ['Kaynak › HDMI', 'Enerji Tasarruf Modu: Kapalı', 'Firefox ya da seçim eklentisi'], d: [0, 1, 2], a: 'İlk müdahale çoğu zaman öğretmenin elinde.' }
+{ tip: 'eslestir', s: 'Belirtiyi ilk çözümle eşleştirin.', sol: ['Görüntü yok', 'Arçelik kendiliğinden kapanıyor', 'Chrome’da metin seçilemiyor'], sag: ['Kaynak › HDMI', 'Enerji Tasarruf Modu: Kapalı', 'Firefox ya da seçim eklentisi'], d: [0, 1, 2], a: 'İlk müdahale çoğu zaman öğretmenin elinde.' },
+{ tip: 'coktan', s: 'Paket Kurucu “Sisteminizde bozuk bağımlılıklar var” diyor. İlk ne yapılır?', c: ['Tahta biçimlendirilir', 'Pardus Güncelleyici ile yarım kalan güncellemeler bitirilir', 'Paket silinip internetten başka sürüm aranır', 'Chrome kaldırılır'], d: 1, a: 'Güncelleme bitince paket kurulabildi (23.12.2026).' }
 ]},
 { id: 'k2', ad: 'Tahta açılmıyor: initramfs ve grub', slayt: [42, 43, 48],
 soru: 'Siyah ekranda “(initramfs)” yazıyor. Bu ne demek, en sık nedeni ne?',

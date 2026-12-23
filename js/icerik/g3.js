@@ -120,7 +120,9 @@ soru: 'Kalem yazdığınız yerin biraz yanına çiziyor. İlk ne yaparsınız?'
 cevap: 'Çerçeve köşelerindeki tozu ve çerçeveye dokunan cisimleri temizlersiniz. Düzelmezse kalibrasyon yapılır.',
 icerik: `
 <h2>Ekran klavyesi</h2>
-<ul class="m"><li>Paneldeki klavye simgesi; giriş ekranında sağ alttaki klavye.</li>
+<ul class="m"><li>Paneldeki klavye simgesi; giriş ekranında köşedeki klavye.</li>
+<li><b>İki parmak:</b> ekranın alt kenarına iki parmakla dokunmak klavyeyi açar. Her seferinde tutmayabilir; açılmazsa bir kez daha deneyin ya da paneldeki simgeyi kullanın (23.12.2026'da denendi).</li>
+<li>Klavyenin sol üstündeki göz simgesi saydamlaştırır, kırmızı × kapatır.</li>
 <li>Ayarlar: görünüm, boyut, dil (Türkçe Q / F).</li></ul>
 <h2>Kalibrasyon</h2>
 <div class="adim"><div class="n">1</div><div>Çerçeve köşelerindeki tozu silin; çerçeveye dokunan cisim olmasın.</div></div>
